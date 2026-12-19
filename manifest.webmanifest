@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Fight Camp — 10 janvier 2027",
+  "short_name": "Fight Camp",
+  "description": "Préparation boxe -85 kg, 3 × 2 min. Hors ligne.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101210",
+  "theme_color": "#101210",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
