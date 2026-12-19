@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101210">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fight Camp">
+  <meta name="description" content="Préparation au combat de boxe du 10 janvier 2027. Planning, séances et minuteur. Fonctionne hors ligne.">
+  <meta name="color-scheme" content="dark">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <title>FIGHT CAMP — 10.01.27</title>
+  <style>
+    :root{--bg:#101210;--panel:#1b1e1a;--panel2:#222620;--edge:#343930;--ink:#f4f4ed;--muted:#a0a698;--lime:#d8fb71;--lime2:#b8d85a;--danger:#ff8f7a;--radius:21px}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+    body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-feature-settings:"tnum";min-height:100vh}
+    button{font:inherit;cursor:pointer;color:inherit}
+    button:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+    .shell{max-width:1080px;margin:0 auto;padding:22px 22px 125px}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:-.7px;font-size:16px}
+    .brand-mark{background:var(--lime);color:var(--bg);width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:21px;font-weight:900;letter-spacing:-3px;padding-right:3px}
+    .version{font-size:10px;font-weight:800;letter-spacing:1.9px;color:var(--muted);text-transform:uppercase}
+    .offline-pill{border:1px solid var(--edge);background:#1d221c;border-radius:999px;font-size:11px;padding:8px 11px;color:#c5d4b8;display:flex;align-items:center;gap:7px;letter-spacing:.25px}
+    .status-dot{height:6px;width:6px;border-radius:50%;background:var(--lime)}
+    .eyebrow{font-size:11px;font-weight:850;letter-spacing:2.5px;text-transform:uppercase;color:var(--lime);display:flex;gap:9px;align-items:center}
+    .eyebrow::before{content:"";height:5px;width:5px;background:var(--lime);border-radius:100%}
+    .hero{border:1px solid var(--edge);border-radius:27px;background:radial-gradient(ellipse at 94% 5%,rgba(216,251,113,.12),transparent 40%),linear-gradient(145deg,#20251d,#151815 70%);padding:clamp(23px,6vw,48px);position:relative;overflow:hidden}
+    .hero::after{content:"10";font-size:clamp(190px,32vw,350px);line-height:1;font-weight:950;letter-spacing:-35px;color:rgba(216,251,113,.025);position:absolute;right:13px;top:-41px;pointer-events:none}
+    h1{font-size:clamp(44px,7vw,85px);letter-spacing:-.085em;line-height:.98;font-weight:950;margin:22px 0 17px;max-width:700px;position:relative;z-index:1}
+    h1 span{color:var(--lime)}
+    .lead{font-weight:550;font-size:14px;color:#b9c0b4;max-width:425px;position:relative;z-index:1}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:30px;max-width:525px;position:relative;z-index:1}
+    .stat{border:1px solid rgba(241,244,234,.11);background:rgba(0,0,0,.14);padding:17px 18px;border-radius:15px;min-width:0}
+    .stat strong{font-size:clamp(21px,4vw,36px);line-height:1;letter-spacing:-1.5px;display:block;font-weight:850}
+    .stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.45px;font-weight:800;display:block;margin-top:8px}
+    .stat.main strong{color:var(--lime)}
+    .section-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:34px 0 17px}
+    .section-heading h2{font-size:clamp(23px,4vw,31px);letter-spacing:-1.2px;margin:0;line-height:1.1}
+    .section-heading p{margin:6px 0 0;color:var(--muted);font-size:12px}
+    .section-heading .label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:1.4px}
+    .week-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0 18px}
+    .week-btn{background:var(--panel);border:1px solid var(--edge);border-radius:15px;text-align:left;padding:14px 14px;min-width:0;transition:.15s}
+    .week-btn[aria-selected="true"]{background:var(--lime);border-color:var(--lime);color:#171a12}
+    .week-btn .number{font-weight:900;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;display:block;opacity:.65}
+    .week-btn .range{display:block;font-size:14px;white-space:nowrap;letter-spacing:-.35px;font-weight:850;margin-top:4px}
+    .week-focus{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:650;color:#bbc4b4;margin:0 0 15px}
+    .week-focus::before{content:"";width:26px;height:2px;background:var(--lime)}
+    .days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .day{border:1px solid var(--edge);background:var(--panel);border-radius:18px;padding:17px;text-align:left;min-width:0;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;transition:border-color .15s,background .15s,transform .15s}
+    .day:active{transform:scale(.986)}
+    .day:hover{border-color:#788568}
+    .day.rest{background:#161916;border-color:#292e27}
+    .day.fight{background:var(--lime);border-color:var(--lime);color:#151712}
+    .day.today:not(.fight){border-color:var(--lime)}
+    .day-top{display:flex;align-items:start;justify-content:space-between;gap:8px}
+    .weekday{font-size:11px;font-weight:850;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+    .day.fight .weekday{color:#405027}
+    .day-title{font-size:17px;font-weight:850;letter-spacing:-.5px;line-height:1.12;margin:13px 0 9px}
+    .day-info{font-size:11px;color:var(--muted)}
+    .day.fight .day-info{color:#41502e}
+    .day-icon{font-size:14px;color:var(--lime);font-weight:900}
+    .day.fight .day-icon{color:#253015}
+    .today-marker{position:absolute;right:12px;bottom:12px;display:inline-block;font-size:9px;font-weight:850;text-transform:uppercase;letter-spacing:.8px;color:var(--lime)}
+    .day.fight .today-marker{color:#303f16}
+    .horizontal-note{display:flex;align-items:start;gap:11px;background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:17px;margin-top:17px}
+    .note-sign{color:var(--lime);font-size:23px;line-height:1}
+    .horizontal-note strong{font-size:13px;display:block;margin-bottom:3px}
+    .horizontal-note p{font-size:12px;color:var(--muted);margin:0}
+    .bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(16,18,16,.91);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid #30352d;padding:11px max(env(safe-area-inset-right),15px) calc(12px + env(safe-area-inset-bottom)) max(env(safe-area-inset-left),15px)}
+    .navinner{max-width:480px;margin:auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+    .nav-btn{background:transparent;border:0;color:#969d91;border-radius:12px;font-weight:800;padding:7px 10px 6px;display:flex;gap:6px;align-items:center;justify-content:center;flex-direction:column;font-size:11px}
+    .nav-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .nav-btn.active{color:var(--lime)}
+    [hidden]{display:none!important}
+    .detail-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 24px}
+    .back{border:1px solid var(--edge);background:var(--panel);padding:11px 15px;border-radius:12px;font-weight:800;font-size:12px}
+    .detail-date{color:var(--muted);text-transform:uppercase;font-weight:900;letter-spacing:1.7px;font-size:11px}
+    .detail-title{font-size:clamp(38px,8vw,64px);letter-spacing:-2.7px;line-height:1.01;margin:0 0 16px;font-weight:950}
+    .detail-sub{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px}
+    .tag{font-size:11px;font-weight:750;border:1px solid var(--edge);border-radius:999px;padding:6px 11px;background:var(--panel)}
+    .tag.highlight{background:var(--lime);color:#151a0f;border-color:var(--lime)}
+    .block{margin:0 0 23px}
+    .block h3{margin:0 0 11px;text-transform:uppercase;letter-spacing:1.7px;font-size:11px;color:var(--lime)}
+    .exercise{border:1px solid var(--edge);background:var(--panel);border-radius:15px;padding:15px 16px;margin:7px 0;display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:start}
+    .dose{color:var(--lime);font-size:12px;font-weight:900;letter-spacing:-.2px;padding-top:2px;white-space:pre-line}
+    .ex-name{font-size:14px;font-weight:800;line-height:1.3}
+    .ex-tip{color:var(--muted);font-size:12px;margin-top:5px;font-weight:450;line-height:1.4}
+    .detail-advice{border-left:2px solid var(--lime);padding:4px 0 4px 15px;color:#bcc5b7;font-size:12px;margin-top:25px}
+    .empty-day{border:1px solid var(--edge);border-radius:20px;background:var(--panel);padding:28px 23px}
+    .empty-day b{display:block;font-size:24px;letter-spacing:-.8px;margin-bottom:8px}
+    .empty-day p{margin:0;color:var(--muted);font-size:13px}
+    .clock-top{text-align:center;margin:15px 0 12px}
+    .clock-top h2{font-size:34px;letter-spacing:-1.4px;margin:12px 0 5px}
+    .clock-top p{color:var(--muted);font-size:13px;margin:0}
+    .clock-face{height:min(78vw,350px);width:min(78vw,350px);border-radius:50%;margin:28px auto 26px;background:conic-gradient(var(--lime) 0%,var(--lime) 0%,#2c3229 0%,#2c3229 100%);display:grid;place-items:center;position:relative;box-shadow:0 0 0 1px #30352c,0 30px 65px #0005}
+    .clock-face::after{content:"";position:absolute;inset:10px;background:#1a1e18;border-radius:50%}
+    .clock-inner{position:relative;z-index:1;text-align:center}
+    .clock-time{font-size:clamp(53px,14vw,80px);font-weight:950;letter-spacing:-5px;line-height:1}
+    .clock-phase{text-transform:uppercase;letter-spacing:2.1px;font-weight:850;font-size:12px;color:var(--lime);margin:10px 0}
+    .clock-count{color:#a7ad9e;font-weight:750;font-size:12px}
+    .clock-actions{display:grid;grid-template-columns:2fr 1fr;gap:10px;max-width:400px;margin:0 auto}
+    .control{border:1px solid var(--edge);border-radius:15px;background:#252a21;padding:16px;font-weight:850}
+    .control.primary{background:var(--lime);border-color:var(--lime);color:#181d12}
+    .clock-foot{max-width:410px;margin:22px auto 0;color:var(--muted);font-size:12px;text-align:center}
+    .clock-presets{display:flex;justify-content:center;gap:8px;margin-top:24px}
+    .chip{border:1px solid var(--edge);background:var(--panel);border-radius:999px;padding:9px 13px;font-size:11px;font-weight:800}
+    .chip[aria-pressed="true"]{border-color:var(--lime);color:var(--lime)}
+    .guide h2{margin:13px 0;font-size:34px;letter-spacing:-1.5px}
+    .guide-card{border:1px solid var(--edge);border-radius:18px;background:var(--panel);padding:19px;margin:12px 0}
+    .guide-card strong{display:block;font-size:15px;margin-bottom:6px}
+    .guide-card p{color:var(--muted);font-size:12px;line-height:1.6;margin:0}
+    .guide-card em{color:var(--lime);font-style:normal}
+    .disclaimer{font-size:11px;color:#828b7d;line-height:1.65;margin:24px 0 0}
+    .utility{color:var(--muted);text-decoration:none;font-size:12px}
+    @media(min-width:700px){.shell{padding-top:32px}.days{grid-template-columns:repeat(4,minmax(0,1fr))}.day{min-height:158px}.week-switch{max-width:720px}.content-narrow{max-width:720px}.bottomnav{left:50%;right:auto;transform:translateX(-50%);width:380px;bottom:16px;border:1px solid var(--edge);border-radius:19px;padding:8px;background:rgba(29,32,28,.94)}.hero{min-height:370px}.detail-title{max-width:700px}}
+    @media(max-width:375px){.shell{padding-left:15px;padding-right:15px}.stat{padding:14px 10px}.stats{gap:6px}.week-btn{padding:12px 9px}.week-btn .range{font-size:12px}.day{padding:14px}.day-title{font-size:16px}.exercise{grid-template-columns:64px 1fr}.clock-time{letter-spacing:-3px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><div class="brand-mark" aria-hidden="true">FC</div><div>FIGHT CAMP<div class="version">01 / CAMP 2027</div></div></div>
+      <div class="offline-pill" id="networkBadge"><span class="status-dot"></span><span id="networkLabel">Hors ligne prêt</span></div>
+    </header>
+    <main id="viewPlan">
+      <section class="hero">
+        <div class="eyebrow">PRÉPARATION COMPÉTITION</div>
+        <h1>LE <span>10 JAN.</span><br>ON MONTE<br>SUR LE RING.</h1>
+        <div class="lead">Un seul objectif : arriver rapide, lucide et frais. Pas de volume inutile.</div>
+        <div class="stats">
+          <div class="stat main"><strong id="daysLeft">22</strong><span>Jours restants</span></div>
+          <div class="stat"><strong>–85</strong><span>Catégorie kg</span></div>
+          <div class="stat"><strong>3 × 2′</strong><span>Combat</span></div>
+        </div>
+      </section>
+      <section>
+        <div class="section-heading"><div><h2>Ton programme</h2><p>Une séance par jour. Rien à valider.</p></div><div class="label">03 SEMAINES</div></div>
+        <div class="week-switch" id="weekButtons" role="tablist" aria-label="Sélectionner la semaine"></div>
+        <div class="week-focus" id="weekFocus"></div>
+        <div class="days" id="daysGrid"></div>
+        <div class="horizontal-note"><div class="note-sign">↗</div><div><strong>La règle du camp</strong><p>Conserve la vitesse. Réduis le volume. Zéro séance pour « te rassurer » la dernière semaine.</p></div></div>
+      </section>
+    </main>
+    <main id="viewDetail" hidden class="content-narrow"></main>
+    <main id="viewTimer" hidden class="content-narrow">
+      <div class="clock-top"><div class="eyebrow" style="justify-content:center">CHRONOMÈTRE BOXE</div><h2>3 × 2 minutes.</h2><p>1 minute de repos entre les rounds.</p></div>
+      <div class="clock-presets" id="timerPresets"><button class="chip" data-mode="fight" aria-pressed="true">Combat · 3 × 2′</button><button class="chip" data-mode="round" aria-pressed="false">Round · 2′</button></div>
+      <div class="clock-face" id="clockFace" role="timer" aria-live="off"><div class="clock-inner"><div class="clock-phase" id="clockPhase">PRÊT</div><div class="clock-time" id="clockTime">02:00</div><div class="clock-count" id="clockCount">Round 1 / 3</div></div></div>
+      <div class="clock-actions"><button class="control primary" id="clockStart">Démarrer</button><button class="control" id="clockReset">Réinitialiser</button></div>
+      <p class="clock-foot">Signaux sonores au début et à la fin de chaque phase. Laisse l'écran ouvert pendant l'utilisation.</p>
+    </main>
+    <main id="viewGuide" hidden class="content-narrow guide">
+      <div class="eyebrow">LES CONSIGNES</div><h2>L'essentiel.</h2>
+      <div class="guide-card"><strong>Approche du combat</strong><p>20 décembre : remise en route technique, 30 min, si tout est indolore. Ensuite : 2 semaines spécifiques et une semaine d'affûtage.</p></div>
+      <div class="guide-card"><strong>Priorité au jab</strong><p>Garde-le rapide au troisième round. Après chaque combinaison : <em>sortie d'angle, garde, respiration</em>.</p></div>
+      <div class="guide-card"><strong>Signal de ton timer réactif</strong><p><em>1 bip</em> : attaque. <em>2 bips</em> : défense et contre. <em>3 bips</em> : feinte et déplacement.</p></div>
+      <div class="guide-card"><strong>Récupération et poids</strong><p>À environ 82 kg pour –85 kg : pas de sèche. Mange suffisamment, hydrate-toi et protège ton sommeil. Aucun sparring dur à l'approche du combat.</p></div>
+      <div class="guide-card"><strong>Utilisation hors ligne sur iPhone</strong><p>Ouvre ce site une première fois avec Internet dans Safari. Appuie sur <em>Partager → Sur l'écran d'accueil</em>. Une fois installé et chargé, le planning et le minuteur fonctionnent sans connexion.</p></div>
+      <p class="disclaimer">Programme indicatif à coordonner avec ton entraîneur. En cas de retour de douleur à la hanche ou d'autres symptômes, réduis la charge et fais-toi examiner si nécessaire.</p>
+    </main>
+  </div>
+  <nav class="bottomnav" aria-label="Navigation principale"><div class="navinner">
+    <button class="nav-btn active" data-view="Plan"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M8 13h3M8 17h3"/></svg>Programme</button>
+    <button class="nav-btn" data-view="Timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M19 6l2-2"/></svg>Minuteur</button>
+    <button class="nav-btn" data-view="Guide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Consignes</button>
+  </div></nav>
+  <script>
+  'use strict';
+  const W=[
+    {n:1,range:'21—27 déc.',focus:'SEMAINE 1 · TRAVAIL SPÉCIFIQUE',days:[
+      {date:'2026-12-21',day:'Lun.',dateLabel:'Lundi 21 décembre',name:'Force & explosivité',type:'Musculation',duration:'40 min',intensity:'Modérée',blocks:[['Activation',[['5 min','Échauffement','Mobilité hanches, épaules et séries de chauffe.']]],['Explosivité & force',[['3 × 3','Squat jump · 5 kg','Maximum de vitesse. Récupération 2 min.'],['2 × 3–4','Squat barre · 90–95 kg','2–3 répétitions en réserve. Repos 3 min.'],['2 × 5','Développé couché haltères · 32,5–35 kg/main','Poussée dynamique, jamais à l’échec.'],['2 × 6–8','Rowing poitrine calée','Dos stable, mouvements propres.'],['2 × 10','Pallof press / côté','Antirotation, sans se précipiter.']]]],tip:'Tu entretiens ta force. Aucun objectif de record.'},
+      {date:'2026-12-22',day:'Mar.',dateLabel:'Mardi 22 décembre',name:'Repos complet',type:'Récupération',duration:'—',rest:true,tip:'Mange suffisamment. Priorité au sommeil.'},
+      {date:'2026-12-23',day:'Mer.',dateLabel:'Mercredi 23 décembre',name:'Boxe technique',type:'Boxe',duration:'45–50 min',intensity:'6–7/10',blocks:[['Mise en route',[['8 min','Échauffement','Corde souple, épaules, hanches, shadow fluide.']]],['Technique',[['3 × 2′','Shadow : jab, déplacements, angles','1 min de repos entre rounds.'],['4 × 2′','Sac : distance et précision','Après chaque attaque, te replacer.'],['2 × 2′','Shadow avec bips','1 bip attaque · 2 défense + contre · 3 feinte + déplacement.'],['2 × 2′','Jab endurance','Alterner jab rapide et déplacement en garde.']]]],tip:'Technique avant puissance. Pas de fatigue inutile.'},
+      {date:'2026-12-24',day:'Jeu.',dateLabel:'Jeudi 24 décembre',name:'Boxe intensive',type:'Boxe',duration:'50–55 min',intensity:'8–9/10',blocks:[['Préparation',[['10 min','Échauffement','Progressif, hanches, appuis, haut du corps.'],['2 × 2′','Shadow','Rythme croissant, reprise de garde rapide.']]],['Sac · 1 min de pause',[['R1 · 2′','Jab & distance','Toucher puis sortir.'],['R2 · 2′','Combinaisons 2–3 coups','Terminer par une sortie latérale.'],['R3 · 2′','Esquive + contre','Imaginer la riposte adverse.'],['R4 · 2′','Rythme de combat','Accélérations puis mobilité active.'],['R5 · 2′','Technique sous fatigue','Garder la précision et la lucidité.']]],['Retour technique',[['2 × 2′','Shadow défensif','Fluide et léger.'],['2 × 2′','Déplacements en garde','Appuis dynamiques, angles.']]]],tip:'Séance dure. Pas besoin d’aller à l’épuisement total.'},
+      {date:'2026-12-25',day:'Ven.',dateLabel:'Vendredi 25 décembre',name:'Puissance légère',type:'Musculation',duration:'25–35 min',intensity:'Modérée',blocks:[['Mouvement rapide',[['2 × 4','Sauts latéraux / côté','Réception propre. Repos 2 min.'],['3 × 3','Pompes explosives','Stopper dès que la vitesse chute.'],['2 × 5','Rotation dynamique poulie / côté','Charge légère à modérée, accélération réelle.']]],['Entretien',[['2 × 6–8','Tirage vertical','2 répétitions en réserve.'],['2 × 12','Rotation externe élastique / côté','Charge très légère.']]]],tip:'Si la veille a laissé beaucoup de fatigue, remplacer par du repos.'},
+      {date:'2026-12-26',day:'Sam.',dateLabel:'Samedi 26 décembre',name:'Repos',type:'Récupération',duration:'—',rest:true,tip:'Marche tranquille si tu le souhaites, aucune séance intense.'},
+      {date:'2026-12-27',day:'Dim.',dateLabel:'Dimanche 27 décembre',name:'Simulation combat',type:'Boxe',duration:'≈50 min',intensity:'Spécifique',blocks:[['Préparation',[['10 min','Échauffement complet','Mobilité, shadow, rythme progressif.']]],['Simulation · 3 × 2′ / repos 1′',[['R1 · 2′','Contrôle de la distance','Jab, observation, sorties.'],['R2 · 2′','Imposer ton rythme','Enchaîner, défendre, contrer.'],['R3 · 2′','Finir techniquement fort','Rester lucide et mobile malgré la fatigue.']]],['Consolidation',[['4 × 2′','Sac technique','Précision, sorties d’angle, respiration.'],['5 min','Retour au calme','Respiration et mobilité douce.']]]],tip:'Partenaire + coach : opposition contrôlée. Sinon : simulation au sac.'}
+    ]},
+    {n:2,range:'28 déc.—3 jan.',focus:'SEMAINE 2 · BAISSER LE VOLUME',days:[
+      {date:'2026-12-28',day:'Lun.',dateLabel:'Lundi 28 décembre',name:'Force entretien',type:'Musculation',duration:'30–35 min',intensity:'Modérée',blocks:[['Échauffement',[['5 min','Mobilité & activation','Progressive.']]],['Entretenir sans fatigue',[['2 × 3','Squat jump · 5 kg','Explosif, récupération 2 min.'],['2 × 3','Squat barre · 90–95 kg','2–3 répétitions en réserve.'],['2 × 5','Développé couché haltères · 32,5–35 kg/main','Rapide, propre, non maximal.'],['1 × 6–8','Rowing poitrine calée','Facile.'],['2 × 10','Pallof press / côté','Contrôle du tronc.']]]],tip:'Moins de séries, même qualité.'},
+      {date:'2026-12-29',day:'Mar.',dateLabel:'Mardi 29 décembre',name:'Repos complet',type:'Récupération',duration:'—',rest:true,tip:'Repos et sommeil.'},
+      {date:'2026-12-30',day:'Mer.',dateLabel:'Mercredi 30 décembre',name:'Boxe & précision',type:'Boxe',duration:'≈40 min',intensity:'6–7/10',blocks:[['Technique',[['8 min','Échauffement','Souple, montée en intensité.'],['2 × 2′','Shadow : jab + appuis','Sorties d’angle.'],['3 × 2′','Sac technique','Distance, précision, fluidité.'],['2 × 2′','Shadow avec bips','Attaque / défense+contre / feinte+pas latéral.'],['1 × 2′','Jab endurance','Rapide mais sans crisper l’épaule.']]],['Retour au calme',[['5 min','Mobilité douce','Finir frais.']]]],tip:'Deux rounds de moins que la semaine 1.'},
+      {date:'2026-12-31',day:'Jeu.',dateLabel:'Jeudi 31 décembre',name:'Dernière séance dure',type:'Boxe',duration:'40–45 min',intensity:'8/10',blocks:[['Échauffement',[['10 min','Montée progressive','Garde, déplacement, rotations.'],['2 × 2′','Shadow','Accélérations brèves.']]],['Sac spécifique · repos 1′',[['R1 · 2′','Jab & sorties','Distance maîtrisée.'],['R2 · 2′','Combinaisons + contre','2–3 coups maximum puis défense.'],['R3 · 2′','Rythme de combat','Garde, respiration, fluidité.'],['R4 · 2′','Technique légère','Finir propre, pas épuisé.']]],['Fin',[['2 × 2′','Shadow fluide','Baisser le rythme.']]]],tip:'Dernière vraie intensité. Aucun sparring dur.'},
+      {date:'2027-01-01',day:'Ven.',dateLabel:'Vendredi 1 janvier',name:'Activation légère',type:'Musculation',duration:'20–25 min',intensity:'Faible',blocks:[['Activation seulement',[['1–2 × 4','Sauts latéraux / côté','Faciles et propres.'],['1–2 × 3','Pompes explosives','Arrêter bien avant la fatigue.'],['1–2 × 5','Rotation poulie / côté','Charge légère, amplitude maîtrisée.']]]],tip:'Optionnelle : si fatigue, remplace par repos.'},
+      {date:'2027-01-02',day:'Sam.',dateLabel:'Samedi 2 janvier',name:'Repos',type:'Récupération',duration:'—',rest:true,tip:'Aucune séance intense.'},
+      {date:'2027-01-03',day:'Dim.',dateLabel:'Dimanche 3 janvier',name:'Simulation contrôlée',type:'Boxe',duration:'30–40 min',intensity:'7/10',blocks:[['Préparation',[['10 min','Échauffement','Progressif.']]],['Simulation · 3 × 2′ / repos 1′',[['R1 · 2′','Jab + distance','Économie de mouvements.'],['R2 · 2′','Attaquer + sortir','Rester mobile.'],['R3 · 2′','Tactique sous pression','Précision avant puissance.']]],['Technique',[['3 × 2′','Shadow et sac légers','Rappels techniques, aucun épuisement.']]]],tip:'À 7/10. Pas de vrai combat d’entraînement.'}
+    ]},
+    {n:3,range:'4—10 jan.',focus:'SEMAINE 3 · ARRIVER FRAIS',days:[
+      {date:'2027-01-04',day:'Lun.',dateLabel:'Lundi 4 janvier',name:'Dernière activation',type:'Activation',duration:'≈20 min',intensity:'Faible',blocks:[['Rapide, très peu de volume',[['5 min','Mobilité + chauffe','Seulement pour préparer les articulations.'],['2 × 3','Squat jump','Sans fatigue.'],['2 × 3','Pompes explosives','Qualité de vitesse.'],['2 × 5','Rotation poulie / côté','Très léger et contrôlé.']]]],tip:'Dernier rappel de puissance. Aucune courbature.'},
+      {date:'2027-01-05',day:'Mar.',dateLabel:'Mardi 5 janvier',name:'Repos complet',type:'Récupération',duration:'—',rest:true,tip:'Sommeil et hydratation.'},
+      {date:'2027-01-06',day:'Mer.',dateLabel:'Mercredi 6 janvier',name:'Vitesse & précision',type:'Boxe',duration:'25–30 min',intensity:'6/10',blocks:[['Boxe légère',[['7 min','Échauffement','Articulations et appuis.'],['3 × 2′','Shadow technique','Fluidité, vitesse de main, défense.'],['2 × 2′','Sac rapide','Accélérations courtes sans épuisement.'],['4 min','Retour au calme','Respirer et finir frais.']]]],tip:'La vitesse doit être élevée, la fatigue faible.'},
+      {date:'2027-01-07',day:'Jeu.',dateLabel:'Jeudi 7 janvier',name:'Dernier shadow',type:'Boxe',duration:'15–20 min',intensity:'Faible',blocks:[['Rappel seulement',[['5 min','Mobilité + shadow doux','Se sentir fluide.'],['3 × 2′','Shadow','Jab, angles, esquive + contre.'],['3–4 fois','Accélération 5 s','Brève et nette, récupération totale.']]]],tip:'Tu dois te sentir mieux en terminant qu’en commençant.'},
+      {date:'2027-01-08',day:'Ven.',dateLabel:'Vendredi 8 janvier',name:'Repos complet',type:'Récupération',duration:'—',rest:true,tip:'Préparer tes affaires, repas habituels et sommeil.'},
+      {date:'2027-01-09',day:'Sam.',dateLabel:'Samedi 9 janvier',name:'Repos & concentration',type:'Récupération',duration:'—',rest:true,tip:'Au besoin, 10 min de mobilité douce. Aucun effort fatigant.'},
+      {date:'2027-01-10',day:'Dim.',dateLabel:'Dimanche 10 janvier',name:'JOUR DE COMBAT',type:'Combat',duration:'3 × 2 min',fight:true,blocks:[['Avant le ring',[['Selon horaire','Repas digeste','Repas connu, environ 3 h avant l’échauffement si possible.'],['Progressif','Échauffement coach','Mobilité, shadow, quelques accélérations.']]],['Combat · repos 1 minute',[['R1 · 2′','Jab et distance','Observer, toucher, rester mobile.'],['R2 · 2′','Imposer le rythme','Attaquer court, sortir, contrer.'],['R3 · 2′','Lucidité et intensité','Ne pas abandonner les appuis ni la garde.']]]],tip:'Suis ton entraîneur et adapte le plan à l’adversaire.'}
+    ]}
+  ];
+  const $=s=>document.querySelector(s);
+  const dateParis=(d)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+  const nowKey=dateParis(new Date());
+  const todayMidnight=new Date(nowKey+'T00:00:00+01:00');
+  const fightMidnight=new Date('2027-01-10T00:00:00+01:00');
+  const diff=Math.ceil((fightMidnight-todayMidnight)/86400000);
+  $('#daysLeft').textContent=diff>0?String(diff):diff===0?'JOUR J':'TERMINÉ';
+  let selectedWeek=W.findIndex(w=>w.days.some(x=>x.date===nowKey));
+  if(selectedWeek<0)selectedWeek=nowKey<'2026-12-21'?0:2;
+  let currentView='Plan';
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function renderPlan(){
+    $('#weekButtons').innerHTML=W.map((w,i)=>`<button class="week-btn" role="tab" aria-selected="${selectedWeek===i}" data-week="${i}"><span class="number">Semaine 0${w.n}</span><span class="range">${w.range}</span></button>`).join('');
+    $('#weekFocus').textContent=W[selectedWeek].focus;
+    $('#daysGrid').innerHTML=W[selectedWeek].days.map((d,i)=>`<button class="day ${d.rest?'rest':''} ${d.fight?'fight':''} ${d.date===nowKey?'today':''}" data-day="${i}" aria-label="${d.dateLabel} : ${d.name}"><span class="day-top"><span class="weekday">${d.day} ${d.date.slice(-2)}</span><span class="day-icon">${d.fight?'★':d.rest?'—':'↗'}</span></span><span><span class="day-title" style="display:block">${d.name}</span><span class="day-info">${d.type} · ${d.duration}</span></span>${d.date===nowKey?'<span class="today-marker">Aujourd’hui</span>':''}</button>`).join('');
+    document.querySelectorAll('[data-week]').forEach(b=>b.addEventListener('click',()=>{selectedWeek=Number(b.dataset.week);renderPlan()}));
+    document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>openDay(W[selectedWeek].days[Number(b.dataset.day)])));
+  }
+  function openDay(d){
+    let html=`<div class="detail-header"><button class="back" id="backPlan">← Programme</button><div class="detail-date">${escapeHtml(d.dateLabel)}</div></div><div class="eyebrow">${d.fight?'LE GRAND JOUR':d.rest?'RÉCUPÉRATION':'PLAN DU JOUR'}</div><h1 class="detail-title">${escapeHtml(d.name)}</h1><div class="detail-sub"><span class="tag highlight">${escapeHtml(d.duration)}</span><span class="tag">${escapeHtml(d.type)}</span>${d.intensity?`<span class="tag">Intensité : ${escapeHtml(d.intensity)}</span>`:''}</div>`;
+    if(d.rest){html+=`<section class="empty-day"><b>Repos. C'est prévu.</b><p>${escapeHtml(d.tip)}</p></section>`;}
+    else{html+=d.blocks.map(([heading,ex])=>`<section class="block"><h3>${escapeHtml(heading)}</h3>${ex.map(([dose,name,tip])=>`<div class="exercise"><div class="dose">${escapeHtml(dose)}</div><div><div class="ex-name">${escapeHtml(name)}</div>${tip?`<div class="ex-tip">${escapeHtml(tip)}</div>`:''}</div></div>`).join('')}</section>`).join('')+`<div class="detail-advice">${escapeHtml(d.tip)}</div>`;}
+    $('#viewDetail').innerHTML=html;
+    $('#backPlan').addEventListener('click',()=>showView('Plan'));
+    showView('Detail');
+  }
+  function showView(name){
+    currentView=name;
+    for(let n of ['Plan','Detail','Timer','Guide'])document.getElementById('view'+n).hidden=n!==name;
+    document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===name||(name==='Detail'&&b.dataset.view==='Plan'));b.setAttribute('aria-current',b.classList.contains('active')?'page':'false');});
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+  // Minuteur indépendant : aucune donnée enregistrée, aucun suivi de séries.
+  const timer={mode:'fight',running:false,phase:'round',round:1,time:120,deadline:0,interval:null,audio:null};
+  function fmt(t){const s=Math.max(0,Math.ceil(t));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function tone(frequency=800,duration=.16,count=1){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!timer.audio)timer.audio=new A();if(timer.audio.state==='suspended')timer.audio.resume();for(let i=0;i<count;i++){const o=timer.audio.createOscillator(),g=timer.audio.createGain(),start=timer.audio.currentTime+i*.24;o.type='sine';o.frequency.setValueAtTime(frequency,start);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(.24,start+.014);g.gain.exponentialRampToValueAtTime(.0001,start+duration);o.connect(g);g.connect(timer.audio.destination);o.start(start);o.stop(start+duration+.01)}}catch(e){}}
+  function updateClock(){const maximum=timer.phase==='rest'?60:120;const portion=Math.min(100,Math.max(0,(1-timer.time/maximum)*100));$('#clockFace').style.background=`conic-gradient(var(--lime) 0%, var(--lime) ${portion}%, #2c3229 ${portion}%, #2c3229 100%)`;$('#clockTime').textContent=fmt(timer.time);$('#clockPhase').textContent=timer.phase==='done'?'TERMINÉ':timer.running?(timer.phase==='round'?'ROUND EN COURS':'RÉCUPÉRATION'):timer.time===120?'PRÊT':timer.phase==='rest'?'PAUSE':'EN PAUSE';$('#clockCount').textContent=timer.mode==='round'?'Round libre':timer.phase==='done'?'3 rounds terminés':`Round ${timer.round} / 3`;$('#clockStart').textContent=timer.running?'Pause':timer.phase==='done'?'Recommencer':'Démarrer';}
+  function stopTick(){if(timer.interval!==null){clearInterval(timer.interval);timer.interval=null}}
+  function resetClock(){stopTick();timer.running=false;timer.phase='round';timer.round=1;timer.time=120;updateClock()}
+  function advancePhase(){tone(timer.phase==='rest'?1050:650,.19,2);if(timer.phase==='round'&&timer.mode==='fight'&&timer.round<3){timer.phase='rest';timer.time=60;}else if(timer.phase==='rest'){timer.phase='round';timer.round++;timer.time=120;}else{timer.phase='done';timer.time=0;timer.running=false;stopTick();}timer.deadline=performance.now()+timer.time*1000;updateClock()}
+  function tick(){if(!timer.running)return;timer.time=Math.max(0,(timer.deadline-performance.now())/1000);if(timer.time<=0)advancePhase();updateClock()}
+  $('#clockStart').addEventListener('click',()=>{if(timer.phase==='done')resetClock();if(timer.running){timer.time=Math.max(0,(timer.deadline-performance.now())/1000);timer.running=false;stopTick()}else{timer.running=true;timer.deadline=performance.now()+timer.time*1000;tone(880,.13,1);timer.interval=setInterval(tick,100)}updateClock()});
+  $('#clockReset').addEventListener('click',resetClock);
+  document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{timer.mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));resetClock()}));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&timer.running)tick()});
+  function updateNetwork(){const online=navigator.onLine;$('#networkLabel').textContent=online?'Prêt hors ligne':'Mode hors ligne';}
+  window.addEventListener('online',updateNetwork);window.addEventListener('offline',updateNetwork);
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  renderPlan();updateClock();updateNetwork();
+  </script>
+</body>
+</html>
