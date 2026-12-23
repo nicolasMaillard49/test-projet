@@ -1,5 +1,5 @@
 /* Fight Camp 2027 — Service worker 100 % statique, sans dépendance distante. */
-const CACHE='fight-camp-2027-v2';
+const CACHE='fight-camp-2027-v3';
 const APP=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(APP)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))),self.clients.claim()]));});
